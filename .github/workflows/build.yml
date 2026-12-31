@@ -1,0 +1,21 @@
+name: build-ipa
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip and build
+        run: |
+          unzip -q RollLength-src.zip
+          xcodebuild -project RollLength/RollLength.xcodeproj \
+            -target RollLength -configuration Release -sdk iphoneos -arch arm64 \
+            CONFIGURATION_BUILD_DIR="$PWD/out" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          mkdir -p Payload
+          cp -R out/RollLength.app Payload/
+          zip -qry RollLength.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RollLength-ipa
+          path: RollLength.ipa
